@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from studyroom import waitlist
-from studyroom.booking import BookingError, create_booking, sweep_no_shows
+from studyroom import store, waitlist
+from studyroom.booking import BookingError, cancel_booking, create_booking, sweep_no_shows
 
 
 def test_join_rejects_when_room_is_free(now):
@@ -111,3 +111,19 @@ def test_sweep_no_shows_expires_waitlist_entries(now):
 
     assert missed == []
     assert entry.status == "expired"
+
+
+def test_cancellation_promotes_waiting_entry_to_booking(now, fake_email_sender):
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+    fake_email_sender.messages.clear()
+
+    cancel_booking(held.id, "1001", now=now)
+
+    assert entry.status == "booked"
+    assert entry.booking_id is not None
+    promoted = store.get_booking(entry.booking_id)
+    assert promoted.student_id == "1002"
+    assert len(fake_email_sender.messages) == 1
+    assert "λίστα αναμονής" in fake_email_sender.messages[0].get_content()
