@@ -4,6 +4,8 @@ import pytest
 
 from studyroom import store, waitlist
 from studyroom.booking import BookingError, cancel_booking, create_booking, sweep_no_shows
+from studyroom.models import Booking, NO_SHOW
+from studyroom.penalties import apply_penalties
 
 
 def test_join_rejects_when_room_is_free(now):
@@ -143,3 +145,17 @@ def test_promotion_expires_and_explains_when_student_is_blocked(now, fake_email_
     message = fake_email_sender.messages[0]
     assert message["To"] == "1002@uni.example.edu"
     assert "αποκλεισμό" in message.get_content()
+
+
+def test_blocking_student_cancels_their_waitlist_entries(now):
+    for days_ago in (1, 2, 3):
+        missed_at = now - timedelta(days=days_ago)
+        store.add_booking(
+            Booking("1002", "Α-2", missed_at, 1, [], missed_at, status=NO_SHOW)
+        )
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+
+    assert apply_penalties("1002", now=now)
+    assert entry.status == "cancelled"
