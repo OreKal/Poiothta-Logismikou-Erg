@@ -34,6 +34,19 @@ def test_join_creates_waiting_entry_when_another_student_holds_room(now):
     assert entry.status == "waiting"
 
 
+@pytest.mark.parametrize("restriction", ["blocked", "overlapping-booking"])
+def test_join_still_enforces_non_room_booking_rules(now, restriction):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    if restriction == "blocked":
+        store.get_student("1002").blocked_until = now + timedelta(hours=1)
+    else:
+        create_booking("1002", "Α-2", start, now=now)
+
+    with pytest.raises(BookingError):
+        waitlist.join("1002", "Α-1", start, now=now)
+
+
 def test_join_rejects_duplicate_room_and_start_for_same_student(now):
     start = datetime(2026, 11, 4, 10, 0)
     create_booking("1001", "Α-1", start, now=now)
