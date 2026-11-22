@@ -206,6 +206,18 @@ def test_promotion_skips_busy_interval_and_books_later_free_interval(now):
     assert later_entry.status == "booked"
 
 
+def test_promotion_books_only_first_waiter_for_same_interval(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Α-1", start, now=now)
+    first = waitlist.join("1002", "Α-1", start, now=now)
+    second = waitlist.join("1003", "Α-1", start, now=now)
+
+    cancel_booking(held.id, "1001", now=now)
+
+    assert first.status == "booked"
+    assert second.status == "waiting"
+
+
 def test_promotion_expires_and_explains_when_student_is_blocked(now, fake_email_sender):
     start = datetime(2026, 11, 4, 10, 0)
     held = create_booking("1001", "Α-1", start, now=now)
