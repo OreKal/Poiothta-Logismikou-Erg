@@ -29,6 +29,10 @@ class WaitlistEntry:
 _ENTRIES: dict[str, WaitlistEntry] = {}
 
 
+def _cutoff_reached(start, now):
+    return start - now <= timedelta(minutes=30)
+
+
 def join(student_id, room_code, start, hours=1, members=None, now=None):
     if now is None:
         now = clock.now()
@@ -44,7 +48,7 @@ def join(student_id, room_code, start, hours=1, members=None, now=None):
     )
     if error:
         raise BookingError(error)
-    if start - now <= timedelta(minutes=30):
+    if _cutoff_reached(start, now):
         raise BookingError("Δεν γίνονται δεκτές εγγραφές αναμονής στα τελευταία 30 λεπτά")
     if any(
         entry.status == "waiting"
@@ -96,7 +100,7 @@ def expire(now=None):
         now = clock.now()
     expired = []
     for entry in _ENTRIES.values():
-        if entry.status == "waiting" and entry.start - now <= timedelta(minutes=30):
+        if entry.status == "waiting" and _cutoff_reached(entry.start, now):
             entry.status = "expired"
             expired.append(entry)
     return expired
@@ -106,7 +110,7 @@ def promote(room_code, day, now):
     for entry in entries(room_code, day):
         if entry.status != "waiting":
             continue
-        if entry.start - now <= timedelta(minutes=30):
+        if _cutoff_reached(entry.start, now):
             entry.status = "expired"
             continue
         if any(
