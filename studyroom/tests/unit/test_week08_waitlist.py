@@ -30,3 +30,12 @@ def test_join_creates_waiting_entry_when_another_student_holds_room(now):
     assert entry.created_at == now
     assert entry.booking_id is None
     assert entry.status == "waiting"
+
+
+def test_join_rejects_duplicate_room_and_start_for_same_student(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    waitlist.join("1002", "Α-1", start, now=now)
+
+    with pytest.raises(BookingError, match="εγγραφή αναμονής"):
+        waitlist.join("1002", "Α-1", start, now=now)
