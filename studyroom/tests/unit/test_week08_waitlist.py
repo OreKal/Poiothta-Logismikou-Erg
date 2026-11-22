@@ -56,3 +56,12 @@ def test_join_rejects_fourth_waiting_entry_for_student(now):
     create_booking("1001", room_code, start, now=now)
     with pytest.raises(BookingError, match="3"):
         waitlist.join("1002", room_code, start, now=now)
+
+
+def test_join_rejects_when_start_is_within_thirty_minutes(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    join_now = datetime(2026, 11, 4, 9, 30)
+
+    with pytest.raises(BookingError, match="30 λεπτά"):
+        waitlist.join("1002", "Α-1", start, now=join_now)
