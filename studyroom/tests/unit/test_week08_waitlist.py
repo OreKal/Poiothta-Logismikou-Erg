@@ -237,6 +237,27 @@ def test_waitlist_promotion_confirmation_uses_student_language(now, fake_email_s
     assert "This booking was made from the waitlist." in message.get_content()
 
 
+def test_promotion_waits_until_the_entire_requested_interval_is_free(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    first_half = create_booking("1001", "Α-1", start, hours=1, now=now)
+    second_half = create_booking(
+        "1003",
+        "Α-1",
+        start + timedelta(hours=1),
+        hours=1,
+        now=now,
+    )
+    entry = waitlist.join("1002", "Α-1", start, hours=2, now=now)
+
+    cancel_booking(first_half.id, "1001", now=now)
+
+    assert entry.status == "waiting"
+    cancel_booking(second_half.id, "1003", now=now)
+
+    assert entry.status == "booked"
+    assert store.get_booking(entry.booking_id).hours == 2
+
+
 def test_promotion_skips_busy_interval_and_books_later_free_interval(now):
     earlier = datetime(2026, 11, 4, 10, 0)
     later = datetime(2026, 11, 4, 12, 0)
