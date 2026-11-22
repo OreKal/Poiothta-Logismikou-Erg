@@ -222,6 +222,21 @@ def test_cancellation_promotes_waiting_entry_to_booking(now, fake_email_sender):
     assert "λίστα αναμονής" in fake_email_sender.messages[0].get_content()
 
 
+def test_waitlist_promotion_confirmation_uses_student_language(now, fake_email_sender):
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Α-1", start, now=now)
+    waitlist.join("1003", "Α-1", start, now=now)
+    fake_email_sender.messages.clear()
+
+    cancel_booking(held.id, "1001", now=now)
+
+    assert len(fake_email_sender.messages) == 1
+    message = fake_email_sender.messages[0]
+    assert message["To"] == "1003@uni.example.edu"
+    assert message["Subject"] == "StudyRoom: booking confirmed"
+    assert "This booking was made from the waitlist." in message.get_content()
+
+
 def test_promotion_skips_busy_interval_and_books_later_free_interval(now):
     earlier = datetime(2026, 11, 4, 10, 0)
     later = datetime(2026, 11, 4, 12, 0)
