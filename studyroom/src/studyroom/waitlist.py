@@ -81,3 +81,11 @@ def entries(room_code, day):
         for entry in _ENTRIES.values()
         if entry.room_code == room_code and entry.start.date() == day
     ]
+
+
+def leave(entry_id, student_id, now=None):
+    entry = _ENTRIES.get(entry_id)
+    if entry is None or entry.student_id != student_id or entry.status != "waiting":
+        raise BookingError("Η εγγραφή αναμονής δεν βρέθηκε ή δεν είναι ενεργή")
+    entry.status = "left"
+    return entry
