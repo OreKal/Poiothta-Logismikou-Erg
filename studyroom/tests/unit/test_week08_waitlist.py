@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -89,3 +89,14 @@ def test_student_can_leave_waiting_entry(now):
 
     assert left is entry
     assert entry.status == "left"
+
+
+def test_expire_marks_entry_when_thirty_minutes_remain(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+
+    expired = waitlist.expire(now=start - timedelta(minutes=30))
+
+    assert expired == [entry]
+    assert entry.status == "expired"
