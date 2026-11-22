@@ -127,3 +127,19 @@ def test_cancellation_promotes_waiting_entry_to_booking(now, fake_email_sender):
     assert promoted.student_id == "1002"
     assert len(fake_email_sender.messages) == 1
     assert "λίστα αναμονής" in fake_email_sender.messages[0].get_content()
+
+
+def test_promotion_expires_and_explains_when_student_is_blocked(now, fake_email_sender):
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+    store.get_student("1002").blocked_until = now + timedelta(days=1)
+    fake_email_sender.messages.clear()
+
+    cancel_booking(held.id, "1001", now=now)
+
+    assert entry.status == "expired"
+    assert len(fake_email_sender.messages) == 1
+    message = fake_email_sender.messages[0]
+    assert message["To"] == "1002@uni.example.edu"
+    assert "αποκλεισμό" in message.get_content()
