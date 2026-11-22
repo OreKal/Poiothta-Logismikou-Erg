@@ -91,6 +91,28 @@ def test_waitlist_entries_do_not_count_toward_daily_booking_limit(now):
     assert len(waiting) == 3
 
 
+def test_leaving_waitlist_frees_one_of_three_slots(now):
+    slots = [
+        ("Α-1", datetime(2026, 11, 4, 10, 0)),
+        ("Α-2", datetime(2026, 11, 5, 10, 0)),
+        ("Β-1", datetime(2026, 11, 6, 10, 0)),
+        ("Β-2", datetime(2026, 11, 7, 10, 0)),
+    ]
+    entries = []
+    for room_code, start in slots[:3]:
+        create_booking("1001", room_code, start, now=now)
+        entries.append(waitlist.join("1002", room_code, start, now=now))
+    room_code, start = slots[3]
+    create_booking("1001", room_code, start, now=now)
+
+    with pytest.raises(BookingError, match="3"):
+        waitlist.join("1002", room_code, start, now=now)
+    waitlist.leave(entries[0].id, "1002", now=now)
+
+    replacement = waitlist.join("1002", room_code, start, now=now)
+    assert replacement.status == "waiting"
+
+
 def test_join_rejects_when_start_is_within_thirty_minutes(now):
     start = datetime(2026, 11, 4, 10, 0)
     create_booking("1001", "Α-1", start, now=now)
