@@ -192,6 +192,20 @@ def test_cancellation_promotes_waiting_entry_to_booking(now, fake_email_sender):
     assert "λίστα αναμονής" in fake_email_sender.messages[0].get_content()
 
 
+def test_promotion_skips_busy_interval_and_books_later_free_interval(now):
+    earlier = datetime(2026, 11, 4, 10, 0)
+    later = datetime(2026, 11, 4, 12, 0)
+    create_booking("1001", "Α-1", earlier, now=now)
+    later_booking = create_booking("1003", "Α-1", later, now=now)
+    earlier_entry = waitlist.join("1002", "Α-1", earlier, now=now)
+    later_entry = waitlist.join("1004", "Α-1", later, now=now)
+
+    cancel_booking(later_booking.id, "1003", now=now)
+
+    assert earlier_entry.status == "waiting"
+    assert later_entry.status == "booked"
+
+
 def test_promotion_expires_and_explains_when_student_is_blocked(now, fake_email_sender):
     start = datetime(2026, 11, 4, 10, 0)
     held = create_booking("1001", "Α-1", start, now=now)
