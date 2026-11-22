@@ -134,6 +134,16 @@ def test_entries_include_left_and_expired_states(now):
     ]
 
 
+def test_reset_clears_all_waitlist_entries(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    waitlist.join("1002", "Α-1", start, now=now)
+
+    waitlist.reset()
+
+    assert waitlist.entries("Α-1", start.date()) == []
+
+
 def test_student_can_leave_waiting_entry(now):
     start = datetime(2026, 11, 4, 10, 0)
     create_booking("1001", "Α-1", start, now=now)
