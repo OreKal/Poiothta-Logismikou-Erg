@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-from studyroom import auth, clock, notify, rules, seed, store
+from studyroom import auth, clock, notify, rules, seed, store, waitlist
 from tests.fakes import FakeClock, FakeEmailSender, FakeIdentityProvider
 
 
@@ -24,6 +24,7 @@ def fake_identity_provider():
 @pytest.fixture(autouse=True)
 def fresh_store(fake_clock, fake_email_sender, fake_identity_provider):
     store.reset()
+    waitlist.reset()
     rules.EXAM_PERIODS.clear()
     notify.SENT.clear()
     clock.set_clock(fake_clock.now)
@@ -32,6 +33,7 @@ def fresh_store(fake_clock, fake_email_sender, fake_identity_provider):
     seed.load()
     yield
     notify.SENT.clear()
+    waitlist.reset()
     store.reset()
     rules.EXAM_PERIODS.clear()
     clock.reset_clock()

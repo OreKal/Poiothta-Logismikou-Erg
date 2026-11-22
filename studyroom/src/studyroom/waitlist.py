@@ -2,11 +2,58 @@
 
 from __future__ import annotations
 
-from .booking import BookingError, validate_booking
+import itertools
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+
+from . import booking, clock, store
+from .booking import BookingError
+
+
+_entry_ids = itertools.count(1)
+
+
+@dataclass
+class WaitlistEntry:
+    student_id: str
+    room_code: str
+    start: datetime
+    hours: int
+    members: list[str]
+    created_at: datetime
+    id: str = field(default_factory=lambda: f"WL-{next(_entry_ids):05d}")
+    booking_id: str | None = None
+    status: str = "waiting"
+
+
+_ENTRIES: dict[str, WaitlistEntry] = {}
 
 
 def join(student_id, room_code, start, hours=1, members=None, now=None):
-    error = validate_booking(student_id, room_code, start, hours, members or [], now)
-    if error is None:
+    if now is None:
+        now = clock.now()
+    members = list(members or [])
+    error = booking.validate_booking(
+        student_id,
+        room_code,
+        start,
+        hours,
+        members,
+        now,
+        ignore_room_conflict=True,
+    )
+    if error:
+        raise BookingError(error)
+    room_is_booked = any(
+        current.is_live() and current.overlaps(start, start + timedelta(hours=hours))
+        for current in store.bookings_for_room(room_code, start.date())
+    )
+    if not room_is_booked:
         raise BookingError("Η αίθουσα είναι ελεύθερη· κάντε κράτηση")
-    raise BookingError(error)
+    entry = WaitlistEntry(student_id, room_code, start, hours, members, now)
+    _ENTRIES[entry.id] = entry
+    return entry
+
+
+def reset():
+    _ENTRIES.clear()
