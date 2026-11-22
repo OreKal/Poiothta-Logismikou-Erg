@@ -58,6 +58,12 @@ def join(student_id, room_code, start, hours=1, members=None, now=None):
     )
     if not room_is_booked:
         raise BookingError("Η αίθουσα είναι ελεύθερη· κάντε κράτηση")
+    waiting_count = sum(
+        entry.student_id == student_id and entry.status == "waiting"
+        for entry in _ENTRIES.values()
+    )
+    if waiting_count >= 3:
+        raise BookingError("Δεν μπορείτε να έχετε περισσότερες από 3 εγγραφές αναμονής")
     entry = WaitlistEntry(student_id, room_code, start, hours, members, now)
     _ENTRIES[entry.id] = entry
     return entry
