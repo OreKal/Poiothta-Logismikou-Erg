@@ -44,6 +44,8 @@ def join(student_id, room_code, start, hours=1, members=None, now=None):
     )
     if error:
         raise BookingError(error)
+    if start - now <= timedelta(minutes=30):
+        raise BookingError("Δεν γίνονται δεκτές εγγραφές αναμονής στα τελευταία 30 λεπτά")
     if any(
         entry.status == "waiting"
         and entry.student_id == student_id
