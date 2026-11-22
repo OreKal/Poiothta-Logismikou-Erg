@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from studyroom import waitlist
-from studyroom.booking import BookingError, create_booking
+from studyroom.booking import BookingError, create_booking, sweep_no_shows
 
 
 def test_join_rejects_when_room_is_free(now):
@@ -99,4 +99,15 @@ def test_expire_marks_entry_when_thirty_minutes_remain(now):
     expired = waitlist.expire(now=start - timedelta(minutes=30))
 
     assert expired == [entry]
+    assert entry.status == "expired"
+
+
+def test_sweep_no_shows_expires_waitlist_entries(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+
+    missed = sweep_no_shows(now=start - timedelta(minutes=30))
+
+    assert missed == []
     assert entry.status == "expired"
