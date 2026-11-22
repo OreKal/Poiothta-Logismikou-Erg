@@ -91,7 +91,16 @@ def validate_booking(
     return None
 
 
-def create_booking(student_id, room_code, start, hours=1, members=None, now=None) -> Booking:
+def create_booking(
+    student_id,
+    room_code,
+    start,
+    hours=1,
+    members=None,
+    now=None,
+    *,
+    from_waitlist=False,
+) -> Booking:
     members = members or []
     if now is None:
         now = clock.now()
@@ -101,7 +110,7 @@ def create_booking(student_id, room_code, start, hours=1, members=None, now=None
     booking = Booking(student_id, room_code, start, hours, list(members), created_at=now)
     store.add_booking(booking)
     student = store.get_student(student_id)
-    notify.send_confirmation(student, booking)
+    notify.send_confirmation(student, booking, from_waitlist=from_waitlist)
     return booking
 
 
@@ -120,6 +129,9 @@ def cancel_booking(booking_id, student_id, now=None) -> Booking:
     else:
         booking.status = LATE_CANCEL
         apply_penalties(student_id, now)
+    from . import waitlist
+
+    waitlist.promote(booking.room_code, booking.start.date(), now)
     return booking
 
 

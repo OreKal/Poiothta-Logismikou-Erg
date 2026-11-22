@@ -6,7 +6,7 @@ import itertools
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-from . import booking, clock, store
+from . import booking, clock, notify, store
 from .booking import BookingError
 
 
@@ -100,3 +100,41 @@ def expire(now=None):
             entry.status = "expired"
             expired.append(entry)
     return expired
+
+
+def promote(room_code, day, now):
+    for entry in entries(room_code, day):
+        if entry.status != "waiting":
+            continue
+        if entry.start - now <= timedelta(minutes=30):
+            entry.status = "expired"
+            continue
+        if any(
+            current.is_live()
+            and current.overlaps(entry.start, entry.start + timedelta(hours=entry.hours))
+            for current in store.bookings_for_room(room_code, day)
+        ):
+            continue
+        error = booking.validate_booking(
+            entry.student_id,
+            entry.room_code,
+            entry.start,
+            entry.hours,
+            entry.members,
+            now,
+        )
+        if error:
+            entry.status = "expired"
+            notify.send_waitlist_expired(store.get_student(entry.student_id), error)
+            continue
+        promoted = booking.create_booking(
+            entry.student_id,
+            entry.room_code,
+            entry.start,
+            entry.hours,
+            entry.members,
+            now,
+            from_waitlist=True,
+        )
+        entry.booking_id = promoted.id
+        entry.status = "booked"
