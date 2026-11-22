@@ -138,3 +138,9 @@ def promote(room_code, day, now):
         )
         entry.booking_id = promoted.id
         entry.status = "booked"
+
+
+def cancel_student_entries(student_id):
+    for entry in _ENTRIES.values():
+        if entry.student_id == student_id and entry.status == "waiting":
+            entry.status = "cancelled"

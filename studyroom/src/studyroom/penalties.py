@@ -29,12 +29,17 @@ def apply_penalties(student_id, now) -> bool:
     if count_missed(student_id, now) < rules.MISSED_LIMIT:
         return False
     student.blocked_until = now + timedelta(days=rules.BLOCK_DAYS)
+    from . import waitlist
+
+    waitlist.cancel_student_entries(student_id)
     cancelled = []
     for b in store.bookings_for_student(student_id):
         if b.status == ACTIVE and now <= b.start < student.blocked_until:
             b.status = AUTO_CANCELLED
             b.cancelled_at = now
             cancelled.append(b)
+    for booking in cancelled:
+        waitlist.promote(booking.room_code, booking.start.date(), now)
     notify.send_block_notice(student, cancelled)
     return True
 
