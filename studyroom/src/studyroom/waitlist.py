@@ -89,3 +89,14 @@ def leave(entry_id, student_id, now=None):
         raise BookingError("Η εγγραφή αναμονής δεν βρέθηκε ή δεν είναι ενεργή")
     entry.status = "left"
     return entry
+
+
+def expire(now=None):
+    if now is None:
+        now = clock.now()
+    expired = []
+    for entry in _ENTRIES.values():
+        if entry.status == "waiting" and entry.start - now <= timedelta(minutes=30):
+            entry.status = "expired"
+            expired.append(entry)
+    return expired
