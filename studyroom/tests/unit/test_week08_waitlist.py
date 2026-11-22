@@ -73,6 +73,24 @@ def test_join_rejects_fourth_waiting_entry_for_student(now):
         waitlist.join("1002", room_code, start, now=now)
 
 
+def test_waitlist_entries_do_not_count_toward_daily_booking_limit(now):
+    requests = [
+        ("1001", "Α-1", datetime(2026, 11, 4, 10, 0)),
+        ("1003", "Α-2", datetime(2026, 11, 4, 12, 0)),
+        ("1004", "Β-1", datetime(2026, 11, 4, 14, 0)),
+    ]
+    for blocker_id, room_code, start in requests:
+        create_booking(blocker_id, room_code, start, now=now)
+        waitlist.join("1002", room_code, start, now=now)
+
+    waiting = [
+        entry
+        for _, room_code, start in requests
+        for entry in waitlist.entries(room_code, start.date())
+    ]
+    assert len(waiting) == 3
+
+
 def test_join_rejects_when_start_is_within_thirty_minutes(now):
     start = datetime(2026, 11, 4, 10, 0)
     create_booking("1001", "Α-1", start, now=now)
