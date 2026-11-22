@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 
 from studyroom import waitlist
-from studyroom.booking import BookingError
+from studyroom.booking import BookingError, create_booking
 
 
 def test_join_rejects_when_room_is_free(now):
@@ -14,3 +14,19 @@ def test_join_rejects_when_room_is_free(now):
             datetime(2026, 11, 4, 10, 0),
             now=now,
         )
+
+
+def test_join_creates_waiting_entry_when_another_student_holds_room(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+
+    assert entry.student_id == "1002"
+    assert entry.room_code == "Α-1"
+    assert entry.start == start
+    assert entry.hours == 1
+    assert entry.members == []
+    assert entry.created_at == now
+    assert entry.booking_id is None
+    assert entry.status == "waiting"
