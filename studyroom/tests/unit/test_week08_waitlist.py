@@ -112,6 +112,22 @@ def test_student_can_leave_waiting_entry(now):
     assert entry.status == "left"
 
 
+@pytest.mark.parametrize(
+    "actor,leave_first",
+    [("1001", False), ("1002", True)],
+    ids=["not-owner", "already-left"],
+)
+def test_leave_rejects_non_owner_or_non_waiting_entry(now, actor, leave_first):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+    if leave_first:
+        waitlist.leave(entry.id, "1002", now=now)
+
+    with pytest.raises(BookingError):
+        waitlist.leave(entry.id, actor, now=now)
+
+
 def test_expire_marks_entry_when_thirty_minutes_remain(now):
     start = datetime(2026, 11, 4, 10, 0)
     create_booking("1001", "Α-1", start, now=now)
