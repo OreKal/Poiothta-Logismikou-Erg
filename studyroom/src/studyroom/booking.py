@@ -148,6 +148,9 @@ def sweep_no_shows(now=None) -> list[Booking]:
     """Τρέχει κάθε λεπτό: σημειώνει ως χαμένες όσες δεν έκαναν check-in (Σ5)."""
     if now is None:
         now = clock.now()
+    from . import waitlist
+
+    waitlist.expire(now)
     missed = []
     for booking in store.all_bookings():
         if booking.status == ACTIVE and now > booking.start + timedelta(minutes=rules.CHECKIN_GRACE_MINUTES):
