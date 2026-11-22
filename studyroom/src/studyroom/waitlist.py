@@ -73,3 +73,11 @@ def join(student_id, room_code, start, hours=1, members=None, now=None):
 
 def reset():
     _ENTRIES.clear()
+
+
+def entries(room_code, day):
+    return [
+        entry
+        for entry in _ENTRIES.values()
+        if entry.room_code == room_code and entry.start.date() == day
+    ]
