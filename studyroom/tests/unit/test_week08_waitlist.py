@@ -35,6 +35,15 @@ def test_join_creates_waiting_entry_when_another_student_holds_room(now):
     assert store.bookings_for_student("1002") == []
 
 
+def test_join_uses_injected_clock_when_now_is_omitted(fake_clock):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start)
+
+    entry = waitlist.join("1002", "Α-1", start)
+
+    assert entry.created_at == fake_clock.now()
+
+
 @pytest.mark.parametrize("restriction", ["blocked", "overlapping-booking"])
 def test_join_still_enforces_non_room_booking_rules(now, restriction):
     start = datetime(2026, 11, 4, 10, 0)
@@ -226,6 +235,15 @@ def test_time_expiration_is_silent_and_idempotent(now, fake_email_sender):
     assert waitlist.expire(now=expiration_time) == []
     assert entry.status == "expired"
     assert fake_email_sender.messages == []
+
+
+def test_expire_uses_injected_clock_when_now_is_omitted(fake_clock):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start)
+    entry = waitlist.join("1002", "Α-1", start)
+    fake_clock.current = start - timedelta(minutes=30)
+
+    assert waitlist.expire() == [entry]
 
 
 def test_sweep_no_shows_expires_waitlist_entries(now):
