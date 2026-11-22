@@ -123,6 +123,19 @@ def test_expire_marks_entry_when_thirty_minutes_remain(now):
     assert entry.status == "expired"
 
 
+def test_time_expiration_is_silent_and_idempotent(now, fake_email_sender):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+    fake_email_sender.messages.clear()
+    expiration_time = start - timedelta(minutes=30)
+
+    assert waitlist.expire(now=expiration_time) == [entry]
+    assert waitlist.expire(now=expiration_time) == []
+    assert entry.status == "expired"
+    assert fake_email_sender.messages == []
+
+
 def test_sweep_no_shows_expires_waitlist_entries(now):
     start = datetime(2026, 11, 4, 10, 0)
     create_booking("1001", "Α-1", start, now=now)
