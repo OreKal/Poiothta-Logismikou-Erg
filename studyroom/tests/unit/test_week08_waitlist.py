@@ -111,6 +111,8 @@ def test_entries_preserve_join_order_across_different_start_times(now):
     earlier_entry = waitlist.join("1004", "Α-1", earlier, now=now)
 
     assert waitlist.entries("Α-1", day) == [later_entry, earlier_entry]
+    assert waitlist.entries("Α-2", day) == []
+    assert waitlist.entries("Α-1", day + timedelta(days=1)) == []
 
 
 def test_entries_include_left_and_expired_states(now):
