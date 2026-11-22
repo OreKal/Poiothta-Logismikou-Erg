@@ -82,6 +82,25 @@ def test_entries_preserve_join_order_across_different_start_times(now):
     assert waitlist.entries("Α-1", day) == [later_entry, earlier_entry]
 
 
+def test_entries_include_left_and_expired_states(now):
+    day = datetime(2026, 11, 4).date()
+    left_start = datetime(2026, 11, 4, 10, 0)
+    expired_start = datetime(2026, 11, 4, 12, 0)
+    create_booking("1001", "Α-1", left_start, now=now)
+    create_booking("1003", "Α-1", expired_start, now=now)
+    left = waitlist.join("1002", "Α-1", left_start, now=now)
+    expired = waitlist.join("1004", "Α-1", expired_start, now=now)
+
+    waitlist.leave(left.id, "1002", now=now)
+    waitlist.expire(now=expired_start - timedelta(minutes=30))
+
+    assert waitlist.entries("Α-1", day) == [left, expired]
+    assert [entry.status for entry in waitlist.entries("Α-1", day)] == [
+        "left",
+        "expired",
+    ]
+
+
 def test_student_can_leave_waiting_entry(now):
     start = datetime(2026, 11, 4, 10, 0)
     create_booking("1001", "Α-1", start, now=now)
