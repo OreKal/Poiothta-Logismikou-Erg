@@ -218,6 +218,22 @@ def test_promotion_books_only_first_waiter_for_same_interval(now):
     assert second.status == "waiting"
 
 
+def test_cancellation_inside_cutoff_expires_waiter_without_email(now, fake_email_sender):
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+    fake_email_sender.messages.clear()
+
+    cancel_booking(
+        held.id,
+        "1001",
+        now=start - timedelta(minutes=30),
+    )
+
+    assert entry.status == "expired"
+    assert fake_email_sender.messages == []
+
+
 def test_promotion_expires_and_explains_when_student_is_blocked(now, fake_email_sender):
     start = datetime(2026, 11, 4, 10, 0)
     held = create_booking("1001", "Α-1", start, now=now)
