@@ -39,3 +39,20 @@ def test_join_rejects_duplicate_room_and_start_for_same_student(now):
 
     with pytest.raises(BookingError, match="εγγραφή αναμονής"):
         waitlist.join("1002", "Α-1", start, now=now)
+
+
+def test_join_rejects_fourth_waiting_entry_for_student(now):
+    slots = [
+        ("Α-1", datetime(2026, 11, 4, 10, 0)),
+        ("Α-2", datetime(2026, 11, 5, 10, 0)),
+        ("Β-1", datetime(2026, 11, 6, 10, 0)),
+        ("Β-2", datetime(2026, 11, 7, 10, 0)),
+    ]
+    for room_code, start in slots[:3]:
+        create_booking("1001", room_code, start, now=now)
+        waitlist.join("1002", room_code, start, now=now)
+
+    room_code, start = slots[3]
+    create_booking("1001", room_code, start, now=now)
+    with pytest.raises(BookingError, match="3"):
+        waitlist.join("1002", room_code, start, now=now)
