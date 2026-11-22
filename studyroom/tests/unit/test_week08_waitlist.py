@@ -65,3 +65,16 @@ def test_join_rejects_when_start_is_within_thirty_minutes(now):
 
     with pytest.raises(BookingError, match="30 λεπτά"):
         waitlist.join("1002", "Α-1", start, now=join_now)
+
+
+def test_entries_preserve_join_order_across_different_start_times(now):
+    day = datetime(2026, 11, 4).date()
+    earlier = datetime(2026, 11, 4, 10, 0)
+    later = datetime(2026, 11, 4, 12, 0)
+    create_booking("1001", "Α-1", earlier, now=now)
+    create_booking("1003", "Α-1", later, now=now)
+
+    later_entry = waitlist.join("1002", "Α-1", later, now=now)
+    earlier_entry = waitlist.join("1004", "Α-1", earlier, now=now)
+
+    assert waitlist.entries("Α-1", day) == [later_entry, earlier_entry]
