@@ -371,6 +371,18 @@ def test_cancellation_inside_cutoff_expires_waiter_without_email(now, fake_email
     assert fake_email_sender.messages == []
 
 
+def test_promotion_ignores_entries_that_are_no_longer_waiting(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+    waitlist.leave(entry.id, "1002", now=now)
+
+    cancel_booking(held.id, "1001", now=now)
+
+    assert entry.status == "left"
+    assert store.bookings_for_student("1002") == []
+
+
 def test_promotion_expires_and_explains_when_student_is_blocked(now, fake_email_sender):
     start = datetime(2026, 11, 4, 10, 0)
     held = create_booking("1001", "Α-1", start, now=now)
