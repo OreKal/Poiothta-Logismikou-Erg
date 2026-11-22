@@ -78,3 +78,14 @@ def test_entries_preserve_join_order_across_different_start_times(now):
     earlier_entry = waitlist.join("1004", "Α-1", earlier, now=now)
 
     assert waitlist.entries("Α-1", day) == [later_entry, earlier_entry]
+
+
+def test_student_can_leave_waiting_entry(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+
+    left = waitlist.leave(entry.id, "1002", now=now)
+
+    assert left is entry
+    assert entry.status == "left"
