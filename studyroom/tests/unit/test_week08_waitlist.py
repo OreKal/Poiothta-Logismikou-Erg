@@ -197,6 +197,16 @@ def test_student_can_leave_waiting_entry(now):
     assert entry.status == "left"
 
 
+def test_cancel_booking_uses_injected_clock_when_now_is_omitted(fake_clock):
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Α-1", start)
+
+    cancelled = cancel_booking(held.id, "1001")
+
+    assert cancelled.status == "cancelled"
+    assert cancelled.cancelled_at == fake_clock.now()
+
+
 @pytest.mark.parametrize(
     "actor,leave_first",
     [("1001", False), ("1002", True)],
@@ -254,6 +264,16 @@ def test_sweep_no_shows_expires_waitlist_entries(now):
     missed = sweep_no_shows(now=start - timedelta(minutes=30))
 
     assert missed == []
+    assert entry.status == "expired"
+
+
+def test_sweep_no_shows_uses_injected_clock_when_now_is_omitted(fake_clock):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start)
+    entry = waitlist.join("1002", "Α-1", start)
+    fake_clock.current = start - timedelta(minutes=30)
+
+    assert sweep_no_shows() == []
     assert entry.status == "expired"
 
 
@@ -383,11 +403,22 @@ def test_promotion_ignores_entries_that_are_no_longer_waiting(now):
     assert store.bookings_for_student("1002") == []
 
 
-def test_promotion_expires_and_explains_when_student_is_blocked(now, fake_email_sender):
+@pytest.mark.parametrize(
+    ("student_id", "expected_heading"),
+    [
+        ("1002", "Η εγγραφή σας στη λίστα αναμονής έληξε:"),
+        ("1003", "Your waitlist entry expired:"),
+    ],
+    ids=["Greek", "English"],
+)
+def test_promotion_expires_and_explains_when_student_is_blocked(
+    student_id, expected_heading, now, fake_email_sender
+):
     start = datetime(2026, 11, 4, 10, 0)
     held = create_booking("1001", "Α-1", start, now=now)
-    entry = waitlist.join("1002", "Α-1", start, now=now)
-    store.get_student("1002").blocked_until = now + timedelta(days=1)
+    entry = waitlist.join(student_id, "Α-1", start, now=now)
+    student = store.get_student(student_id)
+    student.blocked_until = now + timedelta(days=1)
     fake_email_sender.messages.clear()
 
     cancel_booking(held.id, "1001", now=now)
@@ -395,7 +426,8 @@ def test_promotion_expires_and_explains_when_student_is_blocked(now, fake_email_
     assert entry.status == "expired"
     assert len(fake_email_sender.messages) == 1
     message = fake_email_sender.messages[0]
-    assert message["To"] == "1002@uni.example.edu"
+    assert message["To"] == student.email
+    assert expected_heading in message.get_content()
     assert "αποκλεισμό" in message.get_content()
 
 

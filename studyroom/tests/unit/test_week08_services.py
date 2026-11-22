@@ -5,7 +5,7 @@ from email.message import EmailMessage
 
 import pytest
 
-from studyroom import auth, clock, notify, store
+from studyroom import auth, booking, clock, notify, store
 from studyroom.models import Booking
 from studyroom.notify import SmtpEmailSender
 
@@ -38,6 +38,12 @@ def test_TC_UT_06_fake_clock_is_deterministic_and_advances(fake_clock):
     assert clock.now() == expected
     assert fake_clock.advance(minutes=12) == datetime(2026, 11, 3, 10, 12)
     assert clock.now() == datetime(2026, 11, 3, 10, 12)
+
+
+def test_TC_UT_14_validate_booking_uses_injected_clock_by_default(fake_clock):
+    start = datetime(2026, 11, 4, 10)
+
+    assert booking.validate_booking("1001", "Α-1", start, 1, []) is None
 
 
 def test_TC_UT_13_default_clock_provider_returns_naive_local_datetime():
