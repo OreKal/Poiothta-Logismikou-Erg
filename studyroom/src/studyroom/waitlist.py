@@ -44,6 +44,14 @@ def join(student_id, room_code, start, hours=1, members=None, now=None):
     )
     if error:
         raise BookingError(error)
+    if any(
+        entry.status == "waiting"
+        and entry.student_id == student_id
+        and entry.room_code == room_code
+        and entry.start == start
+        for entry in _ENTRIES.values()
+    ):
+        raise BookingError("Υπάρχει ήδη εγγραφή αναμονής για αυτή την αίθουσα και ώρα")
     room_is_booked = any(
         current.is_live() and current.overlaps(start, start + timedelta(hours=hours))
         for current in store.bookings_for_room(room_code, start.date())
