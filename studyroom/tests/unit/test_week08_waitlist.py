@@ -4,7 +4,7 @@ import pytest
 
 from studyroom import store, waitlist
 from studyroom.booking import BookingError, cancel_booking, create_booking, sweep_no_shows
-from studyroom.models import Booking, NO_SHOW
+from studyroom.models import AUTO_CANCELLED, Booking, NO_SHOW
 from studyroom.penalties import apply_penalties
 
 
@@ -159,3 +159,27 @@ def test_blocking_student_cancels_their_waitlist_entries(now):
 
     assert apply_penalties("1002", now=now)
     assert entry.status == "cancelled"
+
+
+def test_penalty_auto_cancellation_promotes_next_waitlist_entry(now, fake_email_sender):
+    for days_ago in (1, 2, 3):
+        missed_at = now - timedelta(days=days_ago)
+        store.add_booking(
+            Booking("1001", "Α-2", missed_at, 1, [], missed_at, status=NO_SHOW)
+        )
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+    fake_email_sender.messages.clear()
+
+    assert apply_penalties("1001", now=now)
+
+    assert held.status == AUTO_CANCELLED
+    assert entry.status == "booked"
+    promoted = store.get_booking(entry.booking_id)
+    assert promoted.student_id == "1002"
+    assert any(
+        message["To"] == "1002@uni.example.edu"
+        and "λίστα αναμονής" in message.get_content()
+        for message in fake_email_sender.messages
+    )
