@@ -8,13 +8,18 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from . import booking, penalties, reports, rules, store
+from . import auth, booking, clock, penalties, reports, rules, store
 from .models import Room
 
 
-def handle(request: dict) -> dict:
+def handle(request: dict, now: datetime | None = None) -> dict:
+    if now is None:
+        now = clock.now()
     action = request.get("action")
-    user = store.get_student(request.get("user", ""))
+    if "token" in request:
+        user = auth.current_user(request.get("token"))
+    else:
+        user = store.get_student(request.get("user", ""))
     lang = user.lang if user else "el"
     if user is None:
         return {"ok": False, "message": "Unknown user" if lang == "en" else "Άγνωστος χρήστης"}
@@ -24,28 +29,30 @@ def handle(request: dict) -> dict:
             members = request.get("members", [])
             if isinstance(members, str):
                 members = [m.strip() for m in members.split(",") if m.strip()]
-            b = booking.create_booking(user.id, request["room"], start, int(request.get("hours", 1)), members)
+            b = booking.create_booking(
+                user.id, request["room"], start, int(request.get("hours", 1)), members, now=now
+            )
             msg = "Booking confirmed" if lang == "en" else "Η κράτηση καταχωρήθηκε"
             return {"ok": True, "message": msg, "data": {"id": b.id}}
         elif action == "cancel":
-            b = booking.cancel_booking(request["booking"], user.id)
+            b = booking.cancel_booking(request["booking"], user.id, now=now)
             if b.status == "late_cancel":
                 msg = "Cancelled (counts as missed)" if lang == "en" else "Ακυρώθηκε (μετράει ως χαμένη)"
             else:
                 msg = "Cancelled" if lang == "en" else "Ακυρώθηκε"
             return {"ok": True, "message": msg}
         elif action == "checkin":
-            booking.check_in(request["booking"], user.id)
+            booking.check_in(request["booking"], user.id, now=now)
             return {"ok": True, "message": "Checked in" if lang == "en" else "Έγινε check-in"}
         elif action == "staff_checkin":
             if user.role != "staff":
                 return {"ok": False, "message": "Forbidden" if lang == "en" else "Δεν επιτρέπεται"}
-            booking.check_in(request["booking"], user.id, by_staff=True)
+            booking.check_in(request["booking"], user.id, now=now, by_staff=True)
             return {"ok": True, "message": "Checked in by staff" if lang == "en" else "Check-in από υπάλληλο"}
         elif action == "my_bookings":
             items = [
                 {"id": b.id, "room": b.room_code, "start": b.start.isoformat(), "hours": b.hours}
-                for b in booking.my_bookings(user.id)
+                for b in booking.my_bookings(user.id, now=now)
             ]
             return {"ok": True, "message": "", "data": items}
         elif action == "free_slots":
