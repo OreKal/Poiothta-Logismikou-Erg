@@ -258,6 +258,26 @@ def test_promotion_waits_until_the_entire_requested_interval_is_free(now):
     assert store.get_booking(entry.booking_id).hours == 2
 
 
+def test_promotion_preserves_waitlisted_hours_and_group(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    held = create_booking("1001", "Β-1", start, now=now)
+    entry = waitlist.join(
+        "1002",
+        "Β-1",
+        start,
+        hours=2,
+        members=["1003", "1004"],
+        now=now,
+    )
+
+    cancel_booking(held.id, "1001", now=now)
+
+    promoted = store.get_booking(entry.booking_id)
+    assert promoted.student_id == "1002"
+    assert promoted.hours == 2
+    assert promoted.members == ["1003", "1004"]
+
+
 def test_promotion_skips_busy_interval_and_books_later_free_interval(now):
     earlier = datetime(2026, 11, 4, 10, 0)
     later = datetime(2026, 11, 4, 12, 0)
