@@ -32,6 +32,7 @@ def test_join_creates_waiting_entry_when_another_student_holds_room(now):
     assert entry.created_at == now
     assert entry.booking_id is None
     assert entry.status == "waiting"
+    assert store.bookings_for_student("1002") == []
 
 
 @pytest.mark.parametrize("restriction", ["blocked", "overlapping-booking"])
@@ -89,6 +90,16 @@ def test_waitlist_entries_do_not_count_toward_daily_booking_limit(now):
         for entry in waitlist.entries(room_code, start.date())
     ]
     assert len(waiting) == 3
+
+
+def test_waitlist_entry_does_not_trigger_no_show_penalty(now):
+    start = datetime(2026, 11, 4, 10, 0)
+    create_booking("1001", "Α-1", start, now=now)
+    entry = waitlist.join("1002", "Α-1", start, now=now)
+
+    assert not apply_penalties("1002", now=now)
+    assert store.get_student("1002").blocked_until is None
+    assert entry.status == "waiting"
 
 
 def test_leaving_waitlist_frees_one_of_three_slots(now):
