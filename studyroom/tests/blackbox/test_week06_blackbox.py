@@ -51,7 +51,8 @@ WINDOW_CASES = [
     ("TC-BB-13", moment(3, 10), moment(4, 10), "Α-1", 2, True),
     ("TC-BB-14", moment(3, 10), moment(4, 10), "Α-1", 3, False),
     ("TC-BB-15", moment(3, 10), moment(3, 9), "Α-1", 1, False),
-    ("TC-BB-16", moment(2, 7, 59, 59), moment(9, 8), "Α-1", 1, False),
+    ("TC-BB-16", moment(1, 19, 59, 59), moment(9, 8), "Α-1", 1, False),
+    ("TC-BB-76", moment(1, 20), moment(9, 8), "Α-1", 1, True),
     ("TC-BB-17", moment(2, 8), moment(9, 8), "Α-1", 1, True),
     ("TC-BB-18", moment(2, 8), moment(14, 10), "Α-1", 1, True),
 ]
@@ -74,15 +75,15 @@ def test_hours_duration_and_booking_window(tc_id, now, start, room, hours, accep
         assert len(store.all_bookings()) == before
 
 
-def test_TC_BB_56_booking_beyond_block_remains_active():
+def test_TC_BB_56_booking_within_extended_block_is_auto_cancelled():
     initial = moment(2, 8)
     _record_no_show("1001", 3, initial)
     _record_no_show("1001", 4, moment(3, 10, 15, 1))
     after_block = book("1001", "Α-2", moment(12, 11), moment(4, 10, 15, 1))
     book("1001", "Α-1", moment(5, 10), moment(4, 10, 15, 1))
     sweep_no_shows(now=moment(5, 10, 15, 1))
-    assert store.get_student("1001").blocked_until == moment(5, 10, 15, 1) + timedelta(days=7)
-    assert after_block.status == "active"
+    assert store.get_student("1001").blocked_until == moment(5, 10, 15, 1) + timedelta(days=14)
+    assert after_block.status == "auto_cancelled"
 
 
 ACCESS_CASES = [
@@ -386,7 +387,7 @@ def test_TC_BB_53_third_miss_blocks_student_and_cancels_bookings_in_period():
     sweep_no_shows(now=moment(5, 10, 15, 1))
     student = store.get_student("1001")
     assert third.status == "no_show"
-    assert student.blocked_until == moment(5, 10, 15, 1) + timedelta(days=7)
+    assert student.blocked_until == moment(5, 10, 15, 1) + timedelta(days=14)
     assert target.status == "auto_cancelled"
 
 
@@ -397,7 +398,7 @@ def test_TC_BB_54_booking_is_allowed_at_exact_block_expiry():
     _record_no_show("1001", 5, moment(4, 10, 15, 1))
     blocked_until = store.get_student("1001").blocked_until
     assert blocked_until is not None
-    result = book("1001", "Α-2", moment(12, 11), blocked_until)
+    result = book("1001", "Α-2", moment(19, 11), blocked_until)
     assert result.status == "active"
 
 
@@ -552,7 +553,7 @@ def test_TC_BB_73_booking_is_rejected_one_second_before_block_expiry():
         book(
             "1001",
             "Α-2",
-            moment(13, 11),
+            moment(19, 11),
             blocked_until - timedelta(seconds=1),
         )
     assert len(store.all_bookings()) == before

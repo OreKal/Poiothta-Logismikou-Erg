@@ -98,13 +98,14 @@ def test_TC_WB_05_apply_penalties_below_threshold_does_not_block(now):
 
 
 def test_TC_WB_06_apply_penalties_blocks_and_cancels_only_in_window(now, monkeypatch):
-    """TC-WB-06 · Τρίτη χαμένη επιβάλλει 168 ώρες και ακυρώνει εντός ορίων."""
+    """TC-WB-06 · Τρίτη χαμένη επιβάλλει 336 ώρες και ακυρώνει εντός ορίων."""
     for days_ago in (1, 2, 3):
         add_missed("1001", now, days_ago=days_ago)
     at_start = add_booking("1001", "Α-2", now)
     before_start = add_booking("1001", "Β-1", now - timedelta(seconds=1))
-    before_expiry = add_booking("1001", "Β-2", now + timedelta(days=7) - timedelta(seconds=1))
-    at_expiry = add_booking("1001", "Γ-1", now + timedelta(days=7))
+    at_old_expiry = add_booking("1001", "Β-2", now + timedelta(days=7))
+    before_expiry = add_booking("1001", "Α-1", now + timedelta(days=14) - timedelta(seconds=1))
+    at_expiry = add_booking("1001", "Γ-1", now + timedelta(days=14))
     checked_in = add_booking("1001", "Α-1", now + timedelta(days=1), status=CHECKED_IN)
     notices = []
     monkeypatch.setattr(
@@ -115,15 +116,16 @@ def test_TC_WB_06_apply_penalties_blocks_and_cancels_only_in_window(now, monkeyp
 
     assert apply_penalties("1001", now) is True
 
-    blocked_until = now + timedelta(days=7)
+    blocked_until = now + timedelta(days=14)
     assert store.get_student("1001").blocked_until == blocked_until
     assert at_start.status == AUTO_CANCELLED
+    assert at_old_expiry.status == AUTO_CANCELLED
     assert before_expiry.status == AUTO_CANCELLED
     assert before_start.status == ACTIVE
     assert at_expiry.status == ACTIVE
     assert checked_in.status == CHECKED_IN
-    assert at_start.cancelled_at == before_expiry.cancelled_at == now
-    assert notices == [("1001", [at_start, before_expiry])]
+    assert at_start.cancelled_at == at_old_expiry.cancelled_at == before_expiry.cancelled_at == now
+    assert notices == [("1001", [at_start, at_old_expiry, before_expiry])]
 
 
 def test_TC_WB_07_apply_penalties_allows_threshold_without_future_bookings(now, monkeypatch):
@@ -185,7 +187,7 @@ def test_TC_WB_11_sweep_uses_each_student_once_for_penalties(now, monkeypatch):
 
     assert sweep_no_shows(now) == bookings
     assert all(booking.status == NO_SHOW for booking in bookings)
-    assert store.get_student("1001").blocked_until == now + timedelta(days=7)
+    assert store.get_student("1001").blocked_until == now + timedelta(days=14)
     assert len(notices) == 1
 
 
@@ -353,7 +355,7 @@ def test_TC_WB_26_apply_penalties_allows_new_check_when_block_expires(now):
     student.blocked_until = now
 
     assert apply_penalties("1001", now) is True
-    assert student.blocked_until == now + timedelta(days=7)
+    assert student.blocked_until == now + timedelta(days=14)
 
 
 def test_TC_WB_27_count_missed_two_records():

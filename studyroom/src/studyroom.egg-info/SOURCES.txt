@@ -2,8 +2,10 @@ README.md
 pyproject.toml
 src/studyroom/__init__.py
 src/studyroom/admin.py
+src/studyroom/api.py
 src/studyroom/auth.py
 src/studyroom/booking.py
+src/studyroom/clock.py
 src/studyroom/models.py
 src/studyroom/notify.py
 src/studyroom/penalties.py
@@ -11,6 +13,7 @@ src/studyroom/reports.py
 src/studyroom/rules.py
 src/studyroom/seed.py
 src/studyroom/store.py
+src/studyroom/waitlist.py
 src/studyroom.egg-info/PKG-INFO
 src/studyroom.egg-info/SOURCES.txt
 src/studyroom.egg-info/dependency_links.txt
