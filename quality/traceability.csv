@@ -24,16 +24,16 @@ R-14,FR-11,Security,Υψηλή,Authorization test,other_requirements.feature,ST-
 R-15,NFR-08,Interaction capability,Υψηλή,Accessibility audit,N/A,AT-08A: WCAG 2.1 AA με αυτοματοποιημένο και χειροκίνητο έλεγχο,planned
 R-16,NFR-10,Security,Υψηλή,Log audit,N/A,ST-10: πρόσβαση IT και απουσία κωδικών/μη αναγκαίων προσωπικών δεδομένων,planned
 R-17,FR-17,Compatibility,Μέτρια,Integration and data-quality test,other_requirements.feature,IT-17: επιτυχής και αποτυχημένη ημερήσια εισαγωγή ημερολογίου,planned
--,FR-01,Functional suitability,Must,Acceptance test,other_requirements.feature,AT-01: άνοιγμα επόμενης εβδομάδας Δευτέρα 08:00,planned
+-,FR-01,Functional suitability,Must,Acceptance test,other_requirements.feature,AT-01: άνοιγμα επόμενης εβδομάδας Κυριακή 20:00,planned
 -,FR-04,Functional suitability,Must,Boundary test,bans.feature,AT-04: ακύρωση τουλάχιστον 60 λεπτά πριν,planned
 -,FR-05,Functional suitability,Must,Acceptance test,group_booking_feature.feature,AT-05: ημερήσιο όριο μόνο δημιουργού και check-in μέλους,planned
--,FR-07,Functional suitability,Must,Boundary test,bans.feature,AT-07: τρίτη χαμένη κράτηση σε κυλιόμενο παράθυρο 30x24 ωρών και αποκλεισμός 168 ωρών,planned
+-,FR-07,Functional suitability,Must,Boundary test,bans.feature,AT-07: τρίτη χαμένη κράτηση σε κυλιόμενο παράθυρο 30x24 ωρών και αποκλεισμός 336 ωρών,planned
 -,FR-09,Functional suitability,Should,Inspection and demonstration,N/A,AT-09: αναφορά πληρότητας ανά αίθουσα και ώρα,planned
 -,FR-14,Interaction capability,Must,Acceptance test,other_requirements.feature,AT-14: εναλλαγή ελληνικών και αγγλικών,planned
 -,FR-15,Functional suitability,Must,Authorization and validation test,other_requirements.feature,AT-15: μη εξουσιοδοτημένη και έγκυρη αλλαγή ωραρίου,planned
 -,NFR-09,Reliability,Must,Operational simulation,N/A,IT-09: επανεκκίνηση VM δεύτερη Τρίτη 07:00–07:30,planned
 -,NFR-11,Maintainability,Should,Documentation review,N/A,REV-11: εκτέλεση οδηγιών εγκατάστασης και διάγνωσης από IT,planned
--,FR-01,Functional suitability,Must,Boundary test,other_requirements.feature,AT-01B: κράτηση Σαββάτου 12 ημέρες πριν μετά το άνοιγμα Δευτέρα 08:00,planned
+-,FR-01,Functional suitability,Must,Boundary test,other_requirements.feature,AT-01B: κράτηση Σαββάτου 12 ημέρες πριν μετά το άνοιγμα Κυριακή 20:00,planned
 -,FR-03,Functional suitability,Must,Boundary test,daily_limit.feature,AT-03B: δύο μη επικαλυπτόμενες κρατήσεις μίας ώρας εντός ημερήσιου ορίου,planned
 -,FR-04,Functional suitability,Must,Integration and boundary test,bans.feature,AT-04B: τεκμηριωμένη διακοπή SSO εμπόδισε ακύρωση και εξαιρεί την ποινή,planned
 -,FR-08,Functional suitability,Must,Acceptance test,checkin.feature,AT-08B: χειροκίνητο check-in με ταυτότητα και πραγματική ώρα· audit log και ειδοποίηση επισκευής QR,planned
@@ -42,7 +42,7 @@ R-13,FR-18,Functional suitability,Υψηλή,Group-member validation test,other_
 R-19,NFR-10,Security,Υψηλή,Static source check,N/A,ST-10B: καμία κλήση logger δεν περιλαμβάνει email φοιτητή,planned
 R-20,FR-08,Security (Integrity),Υψηλή,Authorization and boundary test,checkin.feature,AT-08C: μη υπάλληλος δεν μπορεί να κάνει check-in πάγκου και ο χρόνος δεν δέχεται backdating,planned
 R-20,FR-15,Security (Integrity),Υψηλή,Authorization test,other_requirements.feature,ST-15B: desk_checkin απορρίπτει αιτήματα χωρίς εξουσιοδότηση υπαλλήλου,planned
--,FR-01,Functional suitability,Must,Boundary test,other_requirements.feature,TC-BB-01–18: PASS,executed: 18 PASS
+-,FR-01,Functional suitability,Must,Boundary test,other_requirements.feature,TC-BB-01–18 and TC-BB-76: PASS,executed: 19 PASS
 -,FR-02,Functional suitability,Must,Decision table,daily_limit.feature,TC-BB-24: PASS,executed: 1 PASS
 R-09,FR-03,Functional suitability,Μέτρια,Boundary test,daily_limit.feature,TC-BB-22–25: PASS; TC-BB-26: FAIL; TC-BB-29: PASS,executed: 5 PASS 1 FAIL
 -,FR-04,Functional suitability,Must,State transition test,bans.feature,TC-BB-46: FAIL; TC-BB-47–50: PASS; TC-BB-57–63: PASS; TC-BB-65: PASS; TC-BB-74: PASS,executed: 13 PASS 1 FAIL
@@ -67,3 +67,13 @@ R-18,ΑΑ1,Maintainability (Testability),Μέτρια,Unit and static-analysis t
 R-10,ΑΑ2,Reliability,Χαμηλή,Unit and service tests,N/A,test_week08_services.py; test_week08_waitlist.py; fake email sender,executed in w08
 R-20,ΑΑ3,Security,Υψηλή,Parameterized authorization tests,N/A,test_week08_admin_auth.py; fake identity provider,executed in w08
 R-18,ΑΑ4,Compatibility,Μέτρια,Regression comparison,N/A,W06-W07 suite PASS FAIL XFAIL outcomes before and after refactor,executed in w08
+R-18,FR-01,Functional suitability,Must,Boundary and API tests,other_requirements.feature,"TC-BB-16/17/18/76; TC-IT-01/03/27","executed: Sunday 19:59:59 rejects, 20:00:00 accepts"
+R-07,FR-07,Functional suitability,Must,Penalty boundary and API tests,bans.feature,"TC-BB-53/54/56/73; TC-WB-06/11/26; TC-IT-03",executed: 14×24h boundaries pass
+R-18,API1,Functional suitability,Must,HTTP API tests,N/A,"TC-IT-01–04/24/27",executed: main/validation/boundary pass; invalid group member XFAIL INC-02
+-,API2,Functional suitability,Must,HTTP API tests,N/A,TC-IT-05,executed: owner-scoped upcoming bookings pass
+R-20,API3,Security (Authorization),Must,HTTP API tests,N/A,TC-IT-06/07,executed: cancel/repeat/404 ownership pass
+R-20,API4,Security (Authorization),Must,HTTP API tests,N/A,TC-IT-08/09,executed: check-in/repeat/404/409 pass
+R-22,API5,Functional suitability,Must,HTTP and system tests,N/A,"TC-IT-10–13/16/25/28",executed: join/leave/repeat/validation/promotion/boundary pass
+R-05,API6,Reliability and security,Must,HTTP/API/identity tests,N/A,"TC-IT-14/15/17, TC-IT-20–23",executed: 401/404/409/422/503 pass; live service skipped
+R-05,ΑΑ3,Compatibility (Interoperability),Υψηλή,Identity adapter contract tests,N/A,"TC-IT-20–23/26; TC-IT-17",executed: fake contract pass; live service skipped
+R-23,FR-21,Reliability,Υψηλή,Email failure integration tests,N/A,TC-IT-18/19,xfail(strict=True): INC-08/INC-09
