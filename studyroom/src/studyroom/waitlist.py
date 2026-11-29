@@ -87,6 +87,10 @@ def entries(room_code, day):
     ]
 
 
+def get_entry(entry_id: str) -> WaitlistEntry | None:
+    return _ENTRIES.get(entry_id)
+
+
 def leave(entry_id, student_id, now=None):
     entry = _ENTRIES.get(entry_id)
     if entry is None or entry.student_id != student_id or entry.status != "waiting":
