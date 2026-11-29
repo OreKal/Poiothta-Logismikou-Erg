@@ -22,7 +22,7 @@ MAX_BOOKING_HOURS = 2
 CHECKIN_GRACE_MINUTES = 15
 MISSED_LIMIT = 3
 MISSED_WINDOW_DAYS = 30
-BLOCK_DAYS = 7
+BLOCK_DAYS = 14
 
 # Αίθουσα προσβασιμότητας (Υ3)
 ACCESSIBLE_ROOM = "Α-ΙΣ"
@@ -56,15 +56,34 @@ def week_monday(day: date) -> date:
     return day - timedelta(days=day.weekday())
 
 
+def next_booking_opening(now: datetime) -> datetime:
+    """Η επόμενη Κυριακή στις 20:00, όταν ανοίγει η μεθεπόμενη εβδομάδα."""
+    sunday = week_monday(now.date()) + timedelta(days=6)
+    return datetime.combine(sunday, datetime.min.time()).replace(hour=20)
+
+
+def accessible_booking_open(now: datetime, target_day: date, last_day: date) -> bool:
+    """Οι δικαιούχοι μπορούν να κλείσουν την επόμενη εβδομάδα από Παρασκευή 00:00."""
+    friday = week_monday(now.date()) + timedelta(days=4)
+    return (
+        now.date() >= friday
+        and now < next_booking_opening(now)
+        and target_day <= last_day + timedelta(days=7)
+    )
+
+
 def booking_window(now: datetime) -> tuple[date, date]:
     """Πρώτη και τελευταία ημέρα για τις οποίες επιτρέπεται κράτηση (Δ1).
 
     Μέσα στην τρέχουσα εβδομάδα επιτρέπονται κρατήσεις για ελεύθερες ώρες.
-    Από τη Δευτέρα 08:00 ανοίγει και η επόμενη εβδομάδα (Δευτέρα–Σάββατο).
+    Από την Κυριακή 20:00 ανοίγει και η επόμενη εβδομάδα (Δευτέρα–Σάββατο).
     """
     monday = week_monday(now.date())
-    opening = datetime.combine(monday, datetime.min.time()).replace(hour=8)
-    if now >= opening:
+    opening = datetime.combine(monday - timedelta(days=1), datetime.min.time()).replace(hour=20)
+    next_opening = next_booking_opening(now)
+    if now.date() == next_opening.date() and now >= next_opening:
+        last = monday + timedelta(days=19)
+    elif now >= opening:
         last = monday + timedelta(days=12)
     else:
         last = monday + timedelta(days=5)

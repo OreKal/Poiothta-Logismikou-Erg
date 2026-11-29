@@ -57,7 +57,7 @@ def validate_booking(
     if start.date() > last:
         # η αίθουσα προσβασιμότητας ανοίγει για τους δικαιούχους από την Παρασκευή (Υ3)
         if room.code == rules.ACCESSIBLE_ROOM and student.accessibility:
-            if now.weekday() >= 4 and start.date() <= last + timedelta(days=7):
+            if rules.accessible_booking_open(now, start.date(), last):
                 pass
             else:
                 return "Οι κρατήσεις για αυτή την ημέρα δεν έχουν ανοίξει"
