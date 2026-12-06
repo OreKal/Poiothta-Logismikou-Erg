@@ -104,11 +104,12 @@ def create_booking(
     members = members or []
     if now is None:
         now = clock.now()
-    error = validate_booking(student_id, room_code, start, hours, members, now)
-    if error:
-        raise BookingError(error)
-    booking = Booking(student_id, room_code, start, hours, list(members), created_at=now)
-    store.add_booking(booking)
+    with store.booking_transaction():
+        error = validate_booking(student_id, room_code, start, hours, members, now)
+        if error:
+            raise BookingError(error)
+        booking = Booking(student_id, room_code, start, hours, list(members), created_at=now)
+        store.add_booking(booking)
     student = store.get_student(student_id)
     notify.send_confirmation(student, booking, from_waitlist=from_waitlist)
     return booking
