@@ -9,13 +9,12 @@ from .models import ACTIVE, AUTO_CANCELLED, MISSED_STATUSES
 
 
 def count_missed(student_id, now) -> int:
-    """Χαμένες κρατήσεις του φοιτητή στις τελευταίες 30 ημέρες."""
-    since = now - timedelta(days=rules.MISSED_WINDOW_DAYS + 1)
+    """Χαμένες κρατήσεις με έναρξη στο συμπεριληπτικό παράθυρο 30×24 ωρών."""
+    since = now - timedelta(days=rules.MISSED_WINDOW_DAYS)
     count = 0
     for b in store.bookings_for_student(student_id):
-        if b.status in MISSED_STATUSES:
-            if b.start >= since:
-                count += 1
+        if b.status in MISSED_STATUSES and since <= b.start <= now:
+            count += 1
     return count
 
 

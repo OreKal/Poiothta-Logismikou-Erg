@@ -6,11 +6,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
+from threading import RLock
 
 from .models import Booking, Room, Student
 
 _DB: dict = {"rooms": {}, "students": {}, "bookings": {}}
+_BOOKING_TRANSACTION_LOCK = RLock()
 
 
 def reset() -> None:
@@ -48,6 +52,13 @@ def get_booking(booking_id: str) -> Booking | None:
 
 def all_bookings() -> list[Booking]:
     return list(_DB["bookings"].values())
+
+
+@contextmanager
+def booking_transaction() -> Iterator[None]:
+    """Σειριοποιεί validation και αποθήκευση· DB adapters χρειάζονται cross-worker transaction."""
+    with _BOOKING_TRANSACTION_LOCK:
+        yield
 
 
 def bookings_for_room(code: str, day: date) -> list[Booking]:

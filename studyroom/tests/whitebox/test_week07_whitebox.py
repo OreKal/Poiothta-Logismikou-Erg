@@ -65,7 +65,6 @@ def test_TC_WB_02_count_missed_filters_status_and_includes_boundary(now):
     assert count_missed("1001", now) == rules.MISSED_LIMIT
 
 
-@pytest.mark.xfail(strict=True, reason="INC-06")
 def test_TC_WB_03_count_missed_excludes_start_outside_thirty_day_window(now):
     """TC-WB-03 · Η έναρξη 30 ημέρες και 1 δευτερόλεπτο πριν είναι εκτός ΚΡ11."""
     add_booking(

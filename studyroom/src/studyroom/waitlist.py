@@ -135,15 +135,24 @@ def promote(room_code, day, now):
             entry.status = "expired"
             notify.send_waitlist_expired(store.get_student(entry.student_id), error)
             continue
-        promoted = booking.create_booking(
-            entry.student_id,
-            entry.room_code,
-            entry.start,
-            entry.hours,
-            entry.members,
-            now,
-            from_waitlist=True,
-        )
+        try:
+            promoted = booking.create_booking(
+                entry.student_id,
+                entry.room_code,
+                entry.start,
+                entry.hours,
+                entry.members,
+                now,
+                from_waitlist=True,
+            )
+        except BookingError:
+            if any(
+                current.is_live()
+                and current.overlaps(entry.start, entry.start + timedelta(hours=entry.hours))
+                for current in store.bookings_for_room(room_code, day)
+            ):
+                continue
+            raise
         entry.booking_id = promoted.id
         entry.status = "booked"
 
