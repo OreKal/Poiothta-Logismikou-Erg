@@ -1,0 +1,233 @@
+[
+ {
+  "id": "BK-00001",
+  "student": "2006",
+  "room": "Α-1",
+  "start": "2026-12-15T08:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.127807",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00002",
+  "student": "2025",
+  "room": "Α-1",
+  "start": "2026-12-16T12:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.145756",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00003",
+  "student": "2010",
+  "room": "Β-2",
+  "start": "2026-12-15T13:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.182616",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00004",
+  "student": "2016",
+  "room": "Α-1",
+  "start": "2026-12-14T20:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.194176",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00005",
+  "student": "2028",
+  "room": "Α-1",
+  "start": "2026-12-19T15:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.200090",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00006",
+  "student": "2004",
+  "room": "Β-2",
+  "start": "2026-12-15T09:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.204838",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00007",
+  "student": "2002",
+  "room": "Α-2",
+  "start": "2026-12-15T21:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.207564",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00008",
+  "student": "2037",
+  "room": "Β-1",
+  "start": "2026-12-14T14:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.223419",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00009",
+  "student": "2033",
+  "room": "Β-2",
+  "start": "2026-12-16T10:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.225239",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00010",
+  "student": "2022",
+  "room": "Α-2",
+  "start": "2026-12-17T12:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:02.228429",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00011",
+  "student": "2011",
+  "room": "Α-2",
+  "start": "2026-12-16T18:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:40.533139",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00012",
+  "student": "2019",
+  "room": "Α-1",
+  "start": "2026-12-15T17:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:41.015430",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00013",
+  "student": "2001",
+  "room": "Α-1",
+  "start": "2026-12-18T08:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:41.497016",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00014",
+  "student": "2026",
+  "room": "Α-2",
+  "start": "2026-12-16T13:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:44.533097",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00015",
+  "student": "2015",
+  "room": "Β-1",
+  "start": "2026-12-16T20:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:45.087696",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00016",
+  "student": "2028",
+  "room": "Α-1",
+  "start": "2026-12-17T09:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:45.695780",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00017",
+  "student": "2023",
+  "room": "Α-2",
+  "start": "2026-12-16T14:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:46.129574",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00018",
+  "student": "2032",
+  "room": "Α-1",
+  "start": "2026-12-18T14:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:46.604975",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00019",
+  "student": "2010",
+  "room": "Α-1",
+  "start": "2026-12-15T16:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:49.250272",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00020",
+  "student": "2022",
+  "room": "Α-1",
+  "start": "2026-12-16T18:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:49.327776",
+  "accessibility": false
+ },
+ {
+  "id": "BK-00021",
+  "student": "2017",
+  "room": "Β-2",
+  "start": "2026-12-16T08:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:50.360462",
+  "accessibility": false
+ }
+]

@@ -1,0 +1,2 @@
+﻿303 active bookings, 0 invariant violations
+exit_code=0

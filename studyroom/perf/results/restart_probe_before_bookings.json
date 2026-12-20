@@ -1,0 +1,13 @@
+[
+ {
+  "id": "BK-00001",
+  "student": "2001",
+  "room": "Α-1",
+  "start": "2026-12-14T10:00:00",
+  "hours": 1,
+  "members": [],
+  "status": "active",
+  "created_at": "2026-12-13T20:00:00.249317",
+  "accessibility": false
+ }
+]

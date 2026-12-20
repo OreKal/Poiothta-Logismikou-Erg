@@ -1,0 +1,4 @@
+﻿305 active bookings, 2 invariant violations
+  student 2092: 3 hours on 2026-12-18 (limit 2)
+  student 2091: 3 hours on 2026-12-16 (limit 2)
+exit_code=1
